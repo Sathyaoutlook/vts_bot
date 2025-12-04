@@ -1,0 +1,292 @@
+{% extends 'chatbot/base.html' %}
+
+{% block title %}Import Communications{% endblock %}
+
+{% block extra_css %}
+<style>
+    .import-container {
+        max-width: 700px;
+        margin: 0 auto;
+    }
+
+    .import-card {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+        padding: 40px;
+    }
+
+    .import-header {
+        margin-bottom: 30px;
+        text-align: center;
+    }
+
+    .import-header h2 {
+        color: var(--primary-color);
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+
+    .import-header p {
+        color: #666;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-group label {
+        font-weight: 600;
+        color: var(--dark-text);
+        margin-bottom: 8px;
+        display: block;
+    }
+
+    .file-input-wrapper {
+        position: relative;
+        overflow: hidden;
+        display: inline-block;
+        width: 100%;
+    }
+
+    .file-input-wrapper input[type=file] {
+        position: absolute;
+        left: -9999px;
+    }
+
+    .file-input-label {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 30px;
+        border: 2px dashed var(--border-color);
+        border-radius: 10px;
+        background: #FFFBF7;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-weight: 600;
+        color: var(--dark-text);
+    }
+
+    .file-input-label:hover {
+        border-color: var(--primary-color);
+        background: #FFF5F0;
+    }
+
+    .file-input-label i {
+        font-size: 1.5rem;
+        color: var(--primary-color);
+    }
+
+    .file-name {
+        margin-top: 10px;
+        font-size: 0.9rem;
+        color: #666;
+    }
+
+    .instructions {
+        background: #F0F0F0;
+        padding: 20px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+    }
+
+    .instructions h4 {
+        color: var(--primary-color);
+        margin-bottom: 10px;
+        font-weight: 600;
+    }
+
+    .instructions ol {
+        margin: 0;
+        padding-left: 20px;
+    }
+
+    .instructions li {
+        margin-bottom: 8px;
+        color: #666;
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 30px;
+    }
+
+    .btn-submit {
+        flex: 1;
+        padding: 12px;
+        background: linear-gradient(90deg, #FF6B6B 0%, #FFA500 100%);
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .btn-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(255, 107, 107, 0.3);
+    }
+
+    .btn-cancel {
+        flex: 1;
+        padding: 12px;
+        background: #F0F0F0;
+        color: var(--dark-text);
+        border: 2px solid var(--border-color);
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 1rem;
+        cursor: pointer;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+    }
+
+    .btn-cancel:hover {
+        background: var(--border-color);
+        color: var(--dark-text);
+    }
+
+    .success-message {
+        background: #D4EDDA;
+        color: #155724;
+        padding: 12px 15px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+        border: 1px solid #C3E6CB;
+    }
+
+    .error-message {
+        background: #F8D7DA;
+        color: #721C24;
+        padding: 12px 15px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+        border: 1px solid #F5C6CB;
+    }
+
+    @media (max-width: 768px) {
+        .import-card {
+            padding: 20px;
+        }
+
+        .form-actions {
+            flex-direction: column;
+        }
+
+        .file-input-label {
+            padding: 20px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="import-container">
+    <div class="import-card">
+        <div class="import-header">
+            <h2><i class="fas fa-envelope"></i> Import Communications</h2>
+            <p>Upload CSV or Excel file with admin messages</p>
+        </div>
+
+        {% if success %}
+            <div class="success-message">
+                <i class="fas fa-check-circle"></i> {{ success }}
+            </div>
+        {% endif %}
+
+        {% if error %}
+            <div class="error-message">
+                <i class="fas fa-exclamation-circle"></i> {{ error }}
+            </div>
+        {% endif %}
+
+        <div class="instructions">
+            <h4><i class="fas fa-info-circle"></i> File Format</h4>
+            <p>Your file should have the following columns:</p>
+            <ol>
+                <li><strong>Trigger Keyword</strong> - Keyword to trigger this message</li>
+                <li><strong>Message</strong> - Message to send to users</li>
+                <li><strong>Message Type</strong> - greeting, help, announcement, or custom (optional)</li>
+            </ol>
+            <p style="margin-top: 15px; font-size: 0.9rem;"><strong>Example:</strong></p>
+            <p style="font-size: 0.85rem; color: #555;">hello | Welcome to our course platform! | greeting</p>
+        </div>
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label>Select File (CSV or Excel)</label>
+                <div class="file-input-wrapper">
+                    <input type="file" id="file" name="file" accept=".csv,.xlsx,.xls" required onchange="updateFileName(this)">
+                    <label for="file" class="file-input-label">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <span>Click to select or drag file here</span>
+                    </label>
+                </div>
+                <div class="file-name" id="fileName"></div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn-submit">
+                    <i class="fas fa-upload"></i> Import Communications
+                </button>
+                <a href="{% url 'admin_dashboard' %}" class="btn-cancel">
+                    <i class="fas fa-times"></i> Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function updateFileName(input) {
+        const fileName = document.getElementById('fileName');
+        if (input.files && input.files[0]) {
+            fileName.textContent = 'Selected: ' + input.files[0].name;
+        }
+    }
+
+    // Drag and drop
+    const fileInput = document.getElementById('file');
+    const fileLabel = document.querySelector('.file-input-label');
+
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+        fileLabel.addEventListener(eventName, preventDefaults, false);
+    });
+
+    function preventDefaults(e) {
+        e.preventDefault();
+        e.stopPropagation();
+    }
+
+    ['dragenter', 'dragover'].forEach(eventName => {
+        fileLabel.addEventListener(eventName, () => {
+            fileLabel.style.borderColor = 'var(--primary-color)';
+            fileLabel.style.background = '#FFF5F0';
+        });
+    });
+
+    ['dragleave', 'drop'].forEach(eventName => {
+        fileLabel.addEventListener(eventName, () => {
+            fileLabel.style.borderColor = 'var(--border-color)';
+            fileLabel.style.background = '#FFFBF7';
+        });
+    });
+
+    fileLabel.addEventListener('drop', (e) => {
+        const dt = e.dataTransfer;
+        const files = dt.files;
+        fileInput.files = files;
+        updateFileName(fileInput);
+    });
+</script>
+{% endblock %}
